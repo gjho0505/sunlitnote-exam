@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정처기 실기 C 포인터 증감 *p++ 출력 한 줄씩 따라가기</title><meta name="description" content="C언어 *p++, ++*p, *++p, (*p)++, *p-- 출력을 예제 하나로 한 줄씩 추적하고 흔히 틀리는 답이 나오는 까닭까지 풉니다.">
+<link rel="canonical" href="https://exam.sunlitnote.com/2026/12/c-pointer-increment-trace.html">
+<meta property="og:title" content="정처기 실기 C 포인터 증감 *p++ 출력 한 줄씩 따라가기"><meta property="og:description" content="C언어 *p++, ++*p, *++p, (*p)++, *p-- 출력을 예제 하나로 한 줄씩 추적하고 흔히 틀리는 답이 나오는 까닭까지 풉니다."><meta property="og:url" content="https://exam.sunlitnote.com/2026/12/c-pointer-increment-trace.html"><meta property="og:site_name" content="자격증 풀이노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b5d57'/><path d='M8 17l6 6L25 10' stroke='white' stroke-width='4' fill='none'/></svg>">
+<link rel="stylesheet" href="/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "정처기 실기 C 포인터 증감 *p++ 출력 한 줄씩 따라가기", "datePublished": "2026-12-28T11:06:22+09:00", "dateModified": "2026-12-28T11:06:22+09:00", "inLanguage": "ko", "author": {"@type": "Organization", "name": "자격증 풀이노트", "url": "https://exam.sunlitnote.com/about/"}, "mainEntityOfPage": "https://exam.sunlitnote.com/2026/12/c-pointer-increment-trace.html"}</script></head>
+<body><header><div class="w"><a class="n" href="/">자격증 풀이노트</a><nav><a href="/jcg/">정보처리기사</a><a href="/sanan/">산업안전기사</a><a href="/about/">소개</a></nav></div></header>
+<main class="w"><article><h1>정처기 실기 C 포인터 증감 *p++ 출력 한 줄씩 따라가기</h1><p class="m"><a href="/jcg/">정보처리기사</a> · 2026년 12월 28일</p><p>정처기 실기 대비로 C 포인터 증감 식을 읽을 때는 한 줄마다 '식의 값', 'p가 가리키는 칸', '배열 값' 세 가지를 따로 적으면 됩니다. 아래 예제의 첫 번째 출력은 3 13 5 5 6, 두 번째 출력은 13 6 19입니다.</p>
+<table>
+<thead><tr><th>식</th><th>읽는 법</th><th>식의 값</th><th>바뀌는 것</th></tr></thead>
+<tbody>
+<tr><td>*p++</td><td>*(p++)</td><td>옮기기 전 칸의 값</td><td>p가 한 칸 뒤로</td></tr>
+<tr><td>*p--</td><td>*(p--)</td><td>옮기기 전 칸의 값</td><td>p가 한 칸 앞으로</td></tr>
+<tr><td>*++p</td><td>*(++p)</td><td>옮긴 뒤 칸의 값</td><td>p가 한 칸 뒤로</td></tr>
+<tr><td>++*p</td><td>++(*p)</td><td>1 더한 값</td><td>배열 값</td></tr>
+<tr><td>(*p)++</td><td>괄호 먼저</td><td>더하기 전 값</td><td>배열 값</td></tr>
+</tbody>
+</table>
+<p>가장 흔한 실수는 *p++를 (*p)++로 읽는 것입니다. <a href="https://en.cppreference.com/w/c/language/operator_precedence">cppreference의 연산자 우선순위 문서</a>는 *p++가 (*p)++가 아니라 *(p++)로 해석된다고 적고 있습니다. 첫 줄에서 이것을 놓치면 뒤의 출력이 줄줄이 어긋납니다.</p>
+
+<h3>풀어 볼 코드</h3>
+<p>원소가 5개인 배열을 만들고, 포인터 p는 두 번째 칸에서 시작합니다. 문장 하나에서 증감을 한 번씩만 하므로 순서가 모호한 곳이 없습니다.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a[] = {7, 3, 12, 5, 9};
+    int *p = a + 1;
+
+    int x = *p++;      /* (1) */
+    int y = ++*p;      /* (2) */
+    int z = *++p;      /* (3) */
+    int w = (*p)++;    /* (4) */
+    int v = *p--;      /* (5) */
+
+    printf("%d %d %d %d %d\n", x, y, z, w, v);
+    printf("%d %d %d\n", a[2], a[3], *p + p[1]);
+    return 0;
+}</code></pre>
+<p>시작할 때 p는 a[1]을 가리키고 그 값은 3입니다. 포인터에 정수를 더하면 같은 배열에서 그만큼 뒤의 칸을 가리키게 됩니다. 이 규칙은 <a href="https://en.cppreference.com/w/c/language/operator_arithmetic">cppreference의 산술 연산자 문서</a>에 있는 내용입니다.</p>
+
+<h3>(1)부터 (3)까지: p가 움직이는 줄과 값이 바뀌는 줄</h3>
+<p>(1)의 x = *p++는 *(p++)입니다. 뒤에 붙은 ++의 결과는 <a href="https://en.cppreference.com/w/c/language/operator_incdec">늘리기 전의 값</a>이므로, 별표는 옮기기 전 주소인 a[1]을 읽습니다. 따라서 x는 3이고, 이 줄이 끝나면 p는 a[2]를 가리킵니다. 배열은 그대로입니다.</p>
+<p>(2)의 y = ++*p는 ++(*p)입니다. p가 아니라 p가 가리키는 값을 1 늘립니다. a[2]가 12에서 13이 되고, 앞에 붙은 ++는 늘린 뒤의 값을 돌려주므로 y는 13입니다.</p>
+<p>(3)의 z = *++p는 *(++p)입니다. 먼저 p가 a[3]으로 옮겨 가고, 옮긴 자리의 값을 읽습니다. z는 5입니다.</p>
+
+<h3>(4)와 (5): 괄호와 감소 연산자</h3>
+<p>(4)의 w = (*p)++는 괄호 때문에 값이 대상입니다. 식의 값은 늘리기 전의 5라서 w는 5이고, a[3]은 6이 됩니다. p는 a[3]에 그대로 있습니다.</p>
+<p>(5)의 v = *p--는 (1)과 같은 방식으로 *(p--)입니다. 지금 칸인 a[3]의 값 6을 v에 넣은 다음 p가 a[2]로 돌아갑니다. 여기서 v를 13이라고 쓰기 쉬운데, 13은 p를 먼저 옮기고 읽었을 때 나오는 값입니다.</p>
+<table>
+<thead><tr><th>줄</th><th>받은 값</th><th>p 위치</th><th>배열 a</th></tr></thead>
+<tbody>
+<tr><td>시작</td><td>없음</td><td>a[1]</td><td>7 3 12 5 9</td></tr>
+<tr><td>(1)</td><td>x = 3</td><td>a[2]</td><td>7 3 12 5 9</td></tr>
+<tr><td>(2)</td><td>y = 13</td><td>a[2]</td><td>7 3 13 5 9</td></tr>
+<tr><td>(3)</td><td>z = 5</td><td>a[3]</td><td>7 3 13 5 9</td></tr>
+<tr><td>(4)</td><td>w = 5</td><td>a[3]</td><td>7 3 13 6 9</td></tr>
+<tr><td>(5)</td><td>v = 6</td><td>a[2]</td><td>7 3 13 6 9</td></tr>
+</tbody>
+</table>
+
+<h3>마지막 두 출력 계산하기</h3>
+<p>첫 번째 printf는 받아 둔 변수를 차례로 찍으므로 3 13 5 5 6입니다. 두 번째 printf에서 a[2]는 13, a[3]은 6입니다.</p>
+<p>세 번째 값 *p + p[1]은 현재 p의 위치를 알아야 합니다. p는 a[2]에 있으므로 *p는 13이고, p[1]은 p에서 한 칸 뒤인 a[3], 즉 6입니다. 더하면 19입니다. p[1]을 a[1]로 읽으면 13 + 3 = 16이 되어 틀립니다.</p>
+<pre><code>3 13 5 5 6
+13 6 19</code></pre>
+
+<h3>*p++를 (*p)++로 읽었을 때 나오는 답</h3>
+<p>(1)만 int x = (*p)++;로 바꾼 코드를 따로 돌려 보면 차이가 분명합니다. x는 똑같이 3이어서 첫 줄에서는 틀린 줄 모릅니다. 하지만 p는 a[1]에 남고 a[1]이 4가 됩니다.</p>
+<p>그 결과 (2)는 a[1]을 늘려 y가 5가 되고, (3)은 a[2]로 옮겨 z가 12가 됩니다. (4)에서 w는 12, a[2]는 13이 되며, (5)에서 v는 13이고 p는 a[1]로 돌아갑니다. 출력은 3 5 12 12 13과 13 5 18입니다. 첫 값이 맞았다고 안심하지 말고 p의 위치를 매 줄 적어야 하는 까닭입니다.</p>
+
+<h3>이렇게 쓴 식은 풀지 않습니다</h3>
+<p>한 문장에서 같은 변수를 순서 없이 두 번 바꾸거나, 바꾸면서 따로 읽는 식은 답을 정할 수 없습니다. <a href="https://en.cppreference.com/w/c/language/eval_order">cppreference의 평가 순서 문서</a>는 i = ++i + i++;, f(++i, ++i), a[i] = i++ 같은 식을 정의되지 않은 동작의 예로 듭니다. 특정 컴파일러에서 숫자가 나오더라도 C 언어가 정한 답은 아닙니다.</p>
+<p>직접 연습할 때는 위 코드의 시작 위치를 a + 2로 바꾸고 표를 다시 채워 보면 됩니다. (3)은 p만 a[4]로 옮기고, (4)는 a[4]의 값을 9에서 10으로 바꿉니다. 끝까지 맞게 풀었다면 첫 줄은 12 6 9 9 10, 둘째 줄은 12 6 16이 나옵니다.</p>
+
+<p>출처(2026-12-28 확인): cppreference <a href="https://en.cppreference.com/w/c/language/operator_precedence">C Operator Precedence</a>, <a href="https://en.cppreference.com/w/c/language/operator_incdec">Increment/decrement operators</a>, <a href="https://en.cppreference.com/w/c/language/operator_arithmetic">Arithmetic operators</a>, <a href="https://en.cppreference.com/w/c/language/eval_order">Order of evaluation</a></p>
+<details class="calc-box"><summary>3 13 5 5 6을 어떻게 확인했는지, p 위치를 숫자로 찍는 방법</summary>
+<p>예제와 잘못 읽은 코드를 각각 zig cc(Clang 기반) C11 모드로 컴파일해 실행했고, 두 출력이 본문의 값과 같았습니다. 각 줄 뒤에 printf("%td\n", p - a);를 넣으면 p의 위치가 첨자로 나옵니다. 차례대로 2, 2, 3, 3, 2입니다.</p>
+<p>p - a처럼 같은 배열의 두 포인터를 빼면 첨자의 차이가 되고 형식은 ptrdiff_t라는 설명은 Arithmetic operators 문서에 있습니다. *p++를 *(p++)로 묶는 예는 C Operator Precedence 문서, 앞·뒤 증감의 결과값은 Increment/decrement operators 문서에서 확인했습니다. 시험 문항의 출제 빈도는 확인하지 않았습니다.</p>
+</details>
+</article></main><footer><div class="w">자격증 풀이노트 · 시험 일정과 규정은 접수 전에 <a href="https://www.q-net.or.kr">큐넷</a> 공고로 다시 확인하세요.</div></footer></body></html>
