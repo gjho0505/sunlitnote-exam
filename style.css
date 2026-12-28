@@ -1,0 +1,14 @@
+*{box-sizing:border-box}:root{--bg:#fbfaf7;--card:#fff;--ink:#1f2a2e;--sub:#5d6b70;--line:#dfe3e0;--key:#0b5d57;--soft:#e8f1ef}
+@media(prefers-color-scheme:dark){:root{--bg:#14191b;--card:#1c2326;--ink:#e6ebea;--sub:#9fb0b0;--line:#313b3e;--key:#7cc9bf;--soft:#20312f}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--key);text-underline-offset:3px}.w{max-width:760px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--card)}header .w{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;padding-top:16px;padding-bottom:14px}
+header .n{font-weight:800;font-size:19px;color:var(--ink);text-decoration:none;margin-right:auto}header nav a{margin-left:16px;font-size:15px;text-decoration:none;color:var(--sub)}
+main{padding:36px 0 60px}h1{font-size:29px;line-height:1.4;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}h2,h3{line-height:1.45;margin:42px 0 12px;font-size:21px}
+.m{color:var(--sub);font-size:15px;margin:0 0 28px}.list{list-style:none;margin:0;padding:0}.list li{border-top:1px solid var(--line);padding:18px 0}
+.list a{font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}.list a:hover{color:var(--key)}.list p{margin:4px 0 0;color:var(--sub);font-size:15px}
+article table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15.5px;line-height:1.6;display:block;overflow-x:auto}article th,article td{border-top:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+article tr:last-child td{border-bottom:1px solid var(--line)}article th{background:var(--soft)}article img{max-width:100%;height:auto;border-radius:6px}
+pre{background:var(--soft);padding:16px;border-radius:8px;overflow-x:auto;font:15px/1.6 Consolas,monospace}code{font-family:Consolas,monospace}
+.calc-box{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:28px 0 0}.calc-box summary{padding:13px 0;font-weight:700;cursor:pointer}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px;padding:22px 0 40px}

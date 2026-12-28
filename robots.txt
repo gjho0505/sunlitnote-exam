@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://exam.sunlitnote.com/sitemap.xml
