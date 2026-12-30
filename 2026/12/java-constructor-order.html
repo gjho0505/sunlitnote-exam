@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정처기 자바 상속 생성자 호출 순서, 출력 끝까지 따라가기</title><meta name="description" content="자바 상속에서 static 블록, this(), super(), 재정의 메서드가 섞인 예제의 출력을 한 단계씩 추적하고 흔한 오답의 까닭을 풉니다.">
+<link rel="canonical" href="https://exam.sunlitnote.com/2026/12/java-constructor-order.html">
+<meta property="og:title" content="정처기 자바 상속 생성자 호출 순서, 출력 끝까지 따라가기"><meta property="og:description" content="자바 상속에서 static 블록, this(), super(), 재정의 메서드가 섞인 예제의 출력을 한 단계씩 추적하고 흔한 오답의 까닭을 풉니다."><meta property="og:url" content="https://exam.sunlitnote.com/2026/12/java-constructor-order.html"><meta property="og:site_name" content="자격증 풀이노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b5d57'/><path d='M8 17l6 6L25 10' stroke='white' stroke-width='4' fill='none'/></svg>">
+<link rel="stylesheet" href="/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "정처기 자바 상속 생성자 호출 순서, 출력 끝까지 따라가기", "datePublished": "2026-12-31T05:53:14+09:00", "dateModified": "2026-12-31T05:53:14+09:00", "inLanguage": "ko", "author": {"@type": "Organization", "name": "자격증 풀이노트", "url": "https://exam.sunlitnote.com/about/"}, "mainEntityOfPage": "https://exam.sunlitnote.com/2026/12/java-constructor-order.html"}</script></head>
+<body><header><div class="w"><a class="n" href="/">자격증 풀이노트</a><nav><a href="/jcg/">정보처리기사</a><a href="/sanan/">산업안전기사</a><a href="/about/">소개</a></nav></div></header>
+<main class="w"><article><h1>정처기 자바 상속 생성자 호출 순서, 출력 끝까지 따라가기</h1><p class="m"><a href="/jcg/">정보처리기사</a> · 2026년 12월 31일</p><p>상속 출력 문제는 부모부터 적되, 자식 필드는 부모 생성자가 끝난 뒤에 채우면 풀립니다. 아래 예제의 출력은 S T i10 U4 R10 U j42 M5/42 R19 M, 다음 줄은 i10 U4 R10 U j42 M8/42 R22입니다.</p>
+<table>
+<thead><tr><th>차례</th><th>실행되는 것</th><th>횟수</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>static 블록(부모, 자식 순)</td><td>클래스마다 한 번</td></tr>
+<tr><td>2</td><td>생성자 첫 줄의 this(), super()를 따라 올라가기</td><td>객체마다</td></tr>
+<tr><td>3</td><td>부모의 필드 초기화와 인스턴스 블록, 그다음 부모 생성자 몸통</td><td>객체마다</td></tr>
+<tr><td>4</td><td>자식의 필드 초기화와 인스턴스 블록, 그다음 자식 생성자 몸통</td><td>객체마다</td></tr>
+</tbody>
+</table>
+<p>점수를 가장 잘 잃는 자리는 부모 생성자 안에서 부르는 메서드입니다. 자식이 그 메서드를 재정의했다면 자식 것이 실행되고, 이때 자식 필드는 아직 초기값 0입니다.</p>
+
+<h3>끝까지 풀어 볼 예제</h3>
+<p>Unit이 부모이고 Meter가 자식입니다. static 블록, 인스턴스 블록, this(), super(), 메서드 재정의를 한 코드에 모았습니다. 종이에 먼저 출력을 적어 보고 아래 풀이와 맞춰 보시기 바랍니다.</p>
+<pre><code>class Unit {
+    static { System.out.print("S "); }
+    int base = 10;
+    { System.out.print("i" + base + " "); }
+
+    Unit() {
+        this(4);
+        System.out.print("U ");
+    }
+    Unit(int n) {
+        System.out.print("U" + n + " ");
+        report();
+        base += n;
+    }
+    void report() { System.out.print("r" + base + " "); }
+}
+
+class Meter extends Unit {
+    static { System.out.print("T "); }
+    int gain = 3;
+    int total;
+    { total = base * gain; System.out.print("j" + total + " "); }
+
+    Meter() {
+        this(2);
+        System.out.print("M ");
+    }
+    Meter(int k) {
+        super();
+        gain += k;
+        System.out.print("M" + gain + "/" + total + " ");
+        report();
+    }
+    @Override
+    void report() { System.out.print("R" + (base + gain) + " "); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Unit u = new Meter();
+        System.out.println();
+        new Meter(5);
+        System.out.println();
+    }
+}</code></pre>
+
+<h3>올라가는 길: 아직 아무 값도 안 들어갑니다</h3>
+<p>new Meter()를 만나면 Meter 클래스를 처음 쓰는 것이므로 클래스 초기화가 먼저입니다. 자식을 초기화하기 전에 부모를 초기화하므로 S가 먼저, T가 다음에 찍힙니다(<a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.4">자바 언어 명세 12.4</a>). 변수 u의 타입이 Unit이어도 만들어지는 객체는 Meter라서 순서는 같습니다.</p>
+<p>객체가 만들어진 직후 base, gain, total은 모두 0입니다. Meter()의 첫 줄 this(2)는 옆 생성자 Meter(int)로 가고, 그 첫 줄 super()는 부모의 Unit()으로 갑니다. Unit()의 첫 줄 this(4)는 다시 Unit(int)로 갑니다. Unit(int)에는 첫 줄에 아무 호출이 없으므로 super()가 생략된 것으로 보고 Object까지 올라갑니다. 여기까지 생성자 몸통에서 찍힌 글자는 하나도 없습니다.</p>
+
+<h3>내려오는 길: 값이 바뀌는 순서대로 적기</h3>
+<p>Object를 마치고 Unit으로 내려오면 base = 10을 넣고 인스턴스 블록이 i10을 찍습니다. this()로 넘긴 Unit()에서는 이 초기화를 하지 않고, 부모 생성자를 부르는 Unit(int) 쪽에서 한 번만 합니다. 그래서 i10은 객체 하나에 한 번입니다. 이 단계 구분은 <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html#jls-12.5">자바 언어 명세 12.5</a>에 그대로 적혀 있습니다.</p>
+<table>
+<thead><tr><th>실행 위치</th><th>출력</th><th>base / gain / total</th></tr></thead>
+<tbody>
+<tr><td>Unit 인스턴스 블록</td><td>i10</td><td>10 / 0 / 0</td></tr>
+<tr><td>Unit(int) 출력</td><td>U4</td><td>10 / 0 / 0</td></tr>
+<tr><td>report(), Meter 것 실행</td><td>R10</td><td>10 / 0 / 0</td></tr>
+<tr><td>base += 4 뒤 Unit()</td><td>U</td><td>14 / 0 / 0</td></tr>
+<tr><td>Meter 필드 초기화와 블록</td><td>j42</td><td>14 / 3 / 42</td></tr>
+<tr><td>Meter(int 2) 몸통</td><td>M5/42, R19</td><td>14 / 5 / 42</td></tr>
+<tr><td>Meter() 나머지</td><td>M</td><td>14 / 5 / 42</td></tr>
+</tbody>
+</table>
+<p>세 번째 줄이 핵심입니다. 지금 실행 중인 코드는 Unit의 생성자지만 객체는 Meter이므로 report()는 Meter의 것이 불립니다. 생성 중이라고 해서 메서드를 고르는 규칙이 달라지지 않는다고 명세 12.5가 밝히고 있습니다. gain = 3은 아직 실행 전이라 10 + 0 = 10, 곧 R10입니다.</p>
+<p>main의 두 번째 객체인 new Meter(5)는 클래스 초기화가 끝난 뒤라 S와 T가 없습니다. this(2)를 거치지 않고 Meter(int)로 바로 들어가므로 끝의 M도 없습니다. gain은 3 + 5 = 8이 되고 report()는 14 + 8 = 22를 찍습니다.</p>
+
+<h3>흔히 나오는 오답과 그 까닭</h3>
+<ul>
+<li><strong>r10이라고 적음</strong>: 부모 생성자 안이니 부모의 report()가 불린다고 본 경우입니다.</li>
+<li><strong>R13이라고 적음</strong>: 재정의는 맞혔지만 gain에 3이 이미 들어갔다고 본 경우입니다. 자식 필드 초기화는 super()가 끝난 다음입니다.</li>
+<li><strong>j30이라고 적음</strong>: 선언문의 base = 10만 보고 10 × 3을 계산한 경우입니다. 부모 생성자가 이미 14로 바꿨으므로 14 × 3 = 42입니다.</li>
+<li><strong>둘째 줄에도 S T를 적음</strong>: static 블록을 인스턴스 블록처럼 객체마다 실행한 경우입니다.</li>
+</ul>
+
+<h3>결과가 달라지는 두 가지 경우</h3>
+<p>첫째, 부모의 report()가 private이면 재정의가 되지 않습니다. 이때는 자식의 @Override를 지워야 컴파일이 되고, 부모 생성자의 호출은 부모 것을 실행해 R10 자리에 r10이 찍힙니다. 자식 생성자에서 부른 report()는 그대로 R19입니다.</p>
+<p>둘째, 자식에 final int offset = 7;을 두고 Meter의 report()가 base + offset을 찍게 바꾸면, 부모 생성자 안에서도 R17이 나옵니다. final을 붙이고 상수로 초기화한 변수는 컴파일할 때 값 7로 바뀌기 때문입니다(<a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1">명세 13.1</a>, 상수 변수의 정의는 <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4">4.12.4</a>). final을 빼면 다시 0이 더해져 R10입니다. 필드가 무조건 0이라고 외우면 여기서 틀립니다.</p>
+<p>교재에 'this()와 super()는 반드시 생성자 첫 줄'이라고 적혀 있다면 버전 차이가 있습니다. 자바 25부터는 만들고 있는 객체를 참조하지 않는 문장 등을 호출 앞에 둘 수 있습니다(<a href="https://openjdk.org/jeps/513">JEP 513</a>). 위 예제는 호출 앞에 문장이 없어 출력이 같습니다.</p>
+
+<h3>함께 보면 좋은 글과 출처</h3>
+<p>값이 언제 바뀌는지 표로 따라가는 연습은 <a href="https://exam.sunlitnote.com/2026/12/c-pointer-increment-trace.html">C 포인터 증감 출력 따라가기</a>에서 한 번 더 할 수 있습니다. 산업안전기사를 함께 준비하신다면 <a href="https://exam.sunlitnote.com/2026/12/noise-exposure-index.html">소음 노출지수 계산</a>도 같은 방식으로 중간값을 모두 적어 풀었습니다.</p>
+<p>출처: 자바 언어 명세 Java SE 25판 <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-12.html">12장</a>과 <a href="https://docs.oracle.com/javase/specs/jls/se25/html/jls-13.html#jls-13.1">13.1</a>, OpenJDK <a href="https://openjdk.org/jeps/513">JEP 513</a>(2026년 12월 31일 확인). 예제와 두 변형은 JDK 21에서 컴파일해 출력을 확인했습니다. 자바 25 환경에서는 실행해 보지 않았습니다.</p>
+<details class="calc-box"><summary>j42, R19, R22가 어떻게 나왔는지</summary>
+<p>부모 생성자에서 base는 10 + 4 = 14가 됩니다. 그 뒤 자식 블록이 total = 14 × 3 = 42를 계산합니다.</p>
+<p>new Meter()는 gain = 3 + 2 = 5라서 report()가 14 + 5 = 19를 찍습니다. new Meter(5)는 gain = 3 + 5 = 8이라서 14 + 8 = 22입니다. total은 gain을 더하기 전에 계산했으므로 두 번 모두 42로 남습니다.</p>
+<p>실행 순서는 명세 12.4와 12.5, 상수 변수는 4.12.4와 13.1을 근거로 했습니다. 시험에 어떤 형태로 나올지는 확인한 것이 없습니다.</p>
+</details>
+</article><h2>같은 시험의 다른 풀이</h2><ul class="list"><li><a href="/2026/12/c-pointer-increment-trace.html">정처기 실기 C 포인터 증감 *p++ 출력 한 줄씩 따라가기</a><p>C언어 *p++, ++*p, *++p, (*p)++, *p-- 출력을 예제 하나로 한 줄씩 추적하고 흔히 틀리는 답이 나오는 까닭까지 풉니다.</p></li></ul></main><footer><div class="w">자격증 풀이노트 · 시험 일정과 규정은 접수 전에 <a href="https://www.q-net.or.kr">큐넷</a> 공고로 다시 확인하세요.</div></footer></body></html>
